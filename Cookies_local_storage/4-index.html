@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="https://cdn.jsdelivr.net/npm/js-cookie@3.0.8/dist/js.cookie.min.js"></script>
+  <title>Cookies</title>
+</head>
+<body>
+  <div id="loginForm">
+    <h2>Login to the website</h2>
+    <input type="text" id="firstname" placeholder="Firstname">
+    <input type="text" id="email" placeholder="Email">
+    <button onclick="setCookiesAndShowWelcomeMessage()">Log me in</button>
+  </div>
+
+  <script>
+    function setCookiesAndShowWelcomeMessage() {
+      const firstname = document.getElementById('firstname').value;
+      const email = document.getElementById('email').value;
+      Cookies.set('firstname', firstname, { expires: 10 });
+      Cookies.set('email', email, { expires: 10 });
+      showWelcomeMessageOrForm();
+    }
+
+    function showCookies() {
+      const p = document.createElement('p');
+      p.innerHTML = `Email: ${Cookies.get('email')} - Firstname: ${Cookies.get('firstname')}`;
+      document.body.appendChild(p);
+    }
+
+    function hideForm() {
+      document.getElementById('loginForm').style.display = 'none';
+    }
+
+    function showForm() {
+      const welcomeBanner = document.getElementById('welcome');
+      if (welcomeBanner) {
+        welcomeBanner.remove();
+      }
+      document.getElementById('loginForm').style.display = 'block';
+    }
+
+    function deleteCookiesAndShowForm() {
+      Cookies.remove('email');
+      Cookies.remove('firstname');
+      showForm();
+    }
+
+    function showWelcomeMessageOrForm() {
+      if (!Cookies.get('firstname')) {
+        showForm();
+      } else {
+        hideForm();
+        const title = document.createElement('h1');
+        title.id = 'welcome';
+        title.textContent = `Welcome ${Cookies.get('firstname')}`;
+        const link = document.createElement('a');
+        link.textContent = '(logout)';
+        link.href = '#';
+        link.style.fontWeight = 'normal';
+        link.style.fontStyle = 'italic';
+        link.style.marginLeft = '10px';
+        link.onclick = deleteCookiesAndShowForm;
+        title.appendChild(link);
+        document.body.appendChild(title);
+      }
+    }
+
+    showWelcomeMessageOrForm();
+  </script>
+</body>
+</html>
