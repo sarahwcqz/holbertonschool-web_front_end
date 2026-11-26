@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <script>
+        const availableItems = ['Shampoo', 'Soap', 'Sponge', 'Water'];
+
+        function addItemToCart(item) {
+            localStorage.setItem(item,true);
+        }
+
+        function createStore() {
+            const ul = document.createElement('ul');
+            document.body.appendChild(ul);
+            for (const item of availableItems) {
+                const li = document.createElement('li');
+                li.textContent = item;
+                li.onclick = () => addItemToCart(item);
+                ul.appendChild(li);
+            }
+        }
+
+        function displayCart() {
+            const count = localStorage.length;
+            if (count === 0) {
+                return;
+            } else {
+                const p = document.createElement('p');
+                p.textContent = `You previously had ${count} items in your cart`;
+                document.body.appendChild(p);
+            }
+        }
+
+        if (typeof Storage !== 'undefined') {
+            createStore();
+            displayCart();
+        } else {
+        alert('Sorry, your browser does not support Web storage. Try again with a better one');
+        }
+    </script>
+</body>
+</html>
