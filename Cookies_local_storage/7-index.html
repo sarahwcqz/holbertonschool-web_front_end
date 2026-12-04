@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <script>
+        const availableItems = ['Shampoo', 'Soap', 'Sponge', 'Water'];
+
+        function createStore() {
+            const h2 = document.createElement('h2');
+            h2.textContent = `Available products:`;
+            document.body.appendChild(h2);
+            const ul = document.createElement('ul');
+            document.body.appendChild(ul);
+            for (const item of availableItems) {
+                const li = document.createElement('li');
+                li.textContent = item;
+                li.onclick = () => addItemToCart(item);
+                ul.appendChild(li);
+            }
+        }
+
+        function getCartFromStorage() {
+            const cart = sessionStorage.getItem('cart');
+            if (!cart) {
+                return {};
+            }
+            return JSON.parse(cart);
+        }
+
+        function addItemToCart(item) {
+            const cart = getCartFromStorage();
+            if (cart[item]) {
+                cart[item] += 1;
+            } else {
+                cart[item] = 1;
+            }
+            sessionStorage.setItem('cart', JSON.stringify(cart));
+            displayCart();
+        }
+
+        function removeItemfromCart(item) {
+            const cart = getCartFromStorage();
+            delete cart[item];
+            sessionStorage.setItem('cart', JSON.stringify(cart));
+            displayCart();
+        }
+
+        function clearCart() {
+            sessionStorage.clear();
+            displayCart();
+        }
+
+        function displayCart() {
+            let div = document.getElementById('cart');
+            if (div) {
+                div.innerHTML = '';
+            } else {
+                const h2 = document.createElement('h2');
+                h2.textContent = 'Your cart:';
+                document.body.appendChild(h2);
+                div = document.createElement('div');
+                div.id = 'cart';
+                document.body.appendChild(div);
+            }
+            updateCart();
+        }
+
+        function updateCart() {
+            const div = document.getElementById('cart');
+            const ul = document.createElement('ul');
+            div.appendChild(ul);
+            const cart = getCartFromStorage();
+            const items = Object.keys(cart);
+
+            if (items.length === 0) {
+                const li = document.createElement('li');
+                li.textContent = 'Your cart is empty';
+                ul.appendChild(li);
+                return;
+            }
+
+            const clearItem = document.createElement('li');
+            clearItem.textContent = 'Clear my cart';
+            clearItem.onclick = clearCart;
+            ul.appendChild(clearItem);
+
+            for (const item of items) {
+                const li = document.createElement('li');
+                li.textContent = `${item} x ${cart[item]} `;
+                const remove = document.createElement('span');
+                remove.textContent = '(remove)';
+                remove.onclick = () => removeItemfromCart(item);
+                li.appendChild(remove);
+                ul.appendChild(li);
+            }
+        }
+
+        if (typeof Storage !== 'undefined') {
+            createStore();
+            displayCart();
+        } else {
+            alert('Sorry, your browser does not support Web storage. Try again with a better one');
+        }
+    </script>
+</body>
+</html>
